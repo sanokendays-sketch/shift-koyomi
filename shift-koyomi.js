@@ -5,14 +5,14 @@
   const SETTINGS_KEY = "shiftKoyomiSettings";
 
   const SHIFT_TYPES = [
-    { label: "未設定", className: "type-unset", summary: true },
-    { label: "勤務", className: "type-work", summary: true },
-    { label: "休み", className: "type-off", summary: true },
-    { label: "有休", className: "type-paid", summary: true },
-    { label: "休日出勤", className: "type-holiday-work", summary: true },
-    { label: "夜勤", className: "type-night", summary: true },
-    { label: "欠勤", className: "type-absent", summary: true },
-    { label: "その他", className: "type-other", summary: true }
+    { label: "未設定", shortLabel: "未", className: "type-unset", summary: true },
+    { label: "勤務", shortLabel: "勤務", className: "type-work", summary: true },
+    { label: "休み", shortLabel: "休み", className: "type-off", summary: true },
+    { label: "有休", shortLabel: "有休", className: "type-paid", summary: true },
+    { label: "休日出勤", shortLabel: "休出", className: "type-holiday-work", summary: true },
+    { label: "夜勤", shortLabel: "夜勤", className: "type-night", summary: true },
+    { label: "欠勤", shortLabel: "欠勤", className: "type-absent", summary: true },
+    { label: "その他", shortLabel: "他", className: "type-other", summary: true }
   ];
 
   const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
@@ -362,15 +362,15 @@
       const key = formatDateKey(date);
       const record = records[key] || {};
       const typeInfo = getTypeInfo(record.type);
-      const durations = calculateDurations(record);
       const timeLabelText = record.startTime && record.endTime ? `${record.startTime}-${record.endTime}` : "";
+      const shortTimeLabelText = record.startTime ? `${record.startTime}-` : "";
       const button = document.createElement("button");
       button.type = "button";
       button.className = `day-button ${typeInfo.className}`;
       button.dataset.date = key;
       button.setAttribute(
         "aria-label",
-        `${formatJapaneseDateWithWeekday(date)} ${typeInfo.label}${timeLabelText ? ` ${timeLabelText}` : ""}${durations ? ` 実働${formatDuration(durations.workMinutes)}` : ""}${record.memo ? " メモあり" : ""}`
+        `${formatJapaneseDateWithWeekday(date)} ${typeInfo.label}${timeLabelText ? ` ${timeLabelText}` : ""}${record.memo ? " メモあり" : ""}`
       );
 
       const dateLabel = document.createElement("span");
@@ -383,14 +383,26 @@
 
       const typeLabel = document.createElement("span");
       typeLabel.className = "day-type";
-      typeLabel.textContent = typeInfo.label;
+      const typeFull = document.createElement("span");
+      typeFull.className = "day-type-full";
+      typeFull.textContent = typeInfo.label;
+      const typeShort = document.createElement("span");
+      typeShort.className = "day-type-short";
+      typeShort.textContent = typeInfo.shortLabel || typeInfo.label;
+      typeLabel.append(typeFull, typeShort);
 
       button.append(dateLabel, weekdayLabel, typeLabel);
 
       if (timeLabelText) {
         const timeLabel = document.createElement("span");
         timeLabel.className = "day-time";
-        timeLabel.textContent = timeLabelText;
+        const timeFull = document.createElement("span");
+        timeFull.className = "day-time-full";
+        timeFull.textContent = timeLabelText;
+        const timeShort = document.createElement("span");
+        timeShort.className = "day-time-short";
+        timeShort.textContent = shortTimeLabelText;
+        timeLabel.append(timeFull, timeShort);
         button.appendChild(timeLabel);
       }
 

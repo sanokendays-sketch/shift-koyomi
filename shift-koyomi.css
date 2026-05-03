@@ -27,6 +27,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
@@ -178,6 +179,10 @@ button {
   padding: 16px;
 }
 
+.calendar-section {
+  overflow: hidden;
+}
+
 .usage-hint {
   margin: 10px 2px 0;
   padding: 12px 14px;
@@ -213,7 +218,9 @@ h2 {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
 }
 
 .weekday-row {
@@ -221,6 +228,7 @@ h2 {
 }
 
 .weekday-row span {
+  min-width: 0;
   min-height: 28px;
   display: grid;
   place-items: center;
@@ -230,19 +238,24 @@ h2 {
 }
 
 .calendar-blank {
-  min-height: 78px;
+  min-width: 0;
+  min-height: 72px;
 }
 
 .day-button {
   width: 100%;
-  min-height: 82px;
+  min-width: 0;
+  height: 72px;
+  min-height: 72px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 6px 4px;
+  border-radius: 6px;
+  padding: 5px 2px 4px;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto auto auto;
   align-items: start;
-  gap: 2px;
+  justify-items: center;
+  gap: 1px;
+  position: relative;
   background: var(--surface-strong);
   color: var(--text);
   text-align: center;
@@ -263,44 +276,82 @@ textarea:focus-visible {
 }
 
 .day-date {
+  max-width: 100%;
   font-size: 0.78rem;
   font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .day-weekday {
+  max-width: 100%;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .day-type {
-  width: 100%;
+  width: min(100%, 38px);
+  max-width: 100%;
+  min-width: 0;
   align-self: center;
   border-radius: 999px;
   padding: 2px 3px;
-  font-size: 0.68rem;
-  font-weight: 800;
-  line-height: 1.25;
-  word-break: keep-all;
-}
-
-.day-time {
-  color: var(--text);
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-weight: 800;
   line-height: 1.2;
   word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-time {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--text);
+  font-size: 0.56rem;
+  font-weight: 800;
+  line-height: 1.1;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-type-full,
+.day-time-full {
+  display: none;
+}
+
+.day-type-short,
+.day-time-short {
+  display: inline;
 }
 
 .memo-pill {
+  position: static;
   justify-self: center;
+  align-self: end;
+  max-width: 100%;
   border: 1px solid rgba(37, 34, 29, 0.18);
   border-radius: 999px;
-  padding: 1px 5px;
+  padding: 0 3px;
   background: rgba(255, 255, 255, 0.65);
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.5rem;
   font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .type-unset {
@@ -608,9 +659,21 @@ textarea {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .day-button {
+  .weekday-row,
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-blank {
     min-height: 96px;
+  }
+
+  .day-button {
+    height: auto;
+    min-height: 96px;
+    border-radius: var(--radius);
     padding: 8px 6px;
+    gap: 2px;
   }
 
   .day-date {
@@ -623,8 +686,31 @@ textarea {
     font-size: 0.78rem;
   }
 
+  .day-type {
+    width: 100%;
+    line-height: 1.25;
+  }
+
+  .day-time {
+    line-height: 1.2;
+  }
+
+  .day-type-full,
+  .day-time-full {
+    display: inline;
+  }
+
+  .day-type-short,
+  .day-time-short {
+    display: none;
+  }
+
   .memo-pill {
+    position: static;
+    max-width: 100%;
+    padding: 1px 5px;
     font-size: 0.68rem;
+    line-height: 1.4;
   }
 
   .modal {
@@ -660,15 +746,28 @@ textarea {
     padding: 12px 10px;
   }
 
+  .weekday-row,
+  .calendar-grid {
+    gap: 2px;
+  }
+
+  .calendar-blank {
+    min-height: 70px;
+  }
+
   .day-button {
-    min-height: 78px;
-    padding-left: 2px;
-    padding-right: 2px;
+    height: 70px;
+    min-height: 70px;
+    padding: 4px 1px 3px;
+  }
+
+  .day-type {
+    width: min(100%, 36px);
   }
 
   .day-type,
   .day-time {
-    font-size: 0.62rem;
+    font-size: 0.58rem;
   }
 
   .mascot-image {
