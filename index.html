@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>シフトこよみ</title>
+  <meta name="theme-color" content="#f7f4ee">
+  <link rel="stylesheet" href="./shift-koyomi.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-area">
+          <h1>シフトこよみ</h1>
+          <p>シフト勤務を、カレンダーでかんたん記録</p>
+        </div>
+        <img class="mascot-image" src="./assets/mascot.png" alt="シフトこよみのマスコット">
+      </div>
+
+      <nav class="header-actions" aria-label="集計期間の操作">
+        <button id="prevPeriodButton" class="nav-button" type="button" aria-label="前の期間へ">
+          <span aria-hidden="true">‹</span>
+          <span>前へ</span>
+        </button>
+        <button id="nextPeriodButton" class="nav-button" type="button" aria-label="次の期間へ">
+          <span>次へ</span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <button id="openSettingsButton" class="settings-button" type="button">設定</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="period-section" aria-labelledby="periodTitle">
+        <p class="section-label">集計期間</p>
+        <h2 id="periodTitle">-</h2>
+        <p id="periodRange" class="period-range">-</p>
+      </section>
+
+      <p class="usage-hint">日付をタップして、勤務・休み・有休などを記録できます。</p>
+
+      <section class="calendar-section" aria-labelledby="calendarTitle">
+        <div class="section-heading">
+          <div>
+            <p class="section-label">カレンダー</p>
+            <h2 id="calendarTitle">勤務メモ</h2>
+          </div>
+        </div>
+
+        <div class="weekday-row" aria-hidden="true">
+          <span>日</span>
+          <span>月</span>
+          <span>火</span>
+          <span>水</span>
+          <span>木</span>
+          <span>金</span>
+          <span>土</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </section>
+
+      <section class="summary-section" aria-labelledby="summaryTitle">
+        <div class="section-heading">
+          <div>
+            <p class="section-label">月のまとめ</p>
+            <h2 id="summaryTitle">勤務区分ごとの日数</h2>
+          </div>
+        </div>
+        <div id="summaryList" class="summary-list"></div>
+      </section>
+
+      <p class="app-note">
+        このアプリは、個人用の勤務メモアプリです。会社に提出する正式な勤怠管理や給与計算を目的としたものではありません。実働時間や残業時間の計算は目安としてご利用ください。記録内容は、ご自身の確認用としてご利用ください。
+      </p>
+    </main>
+  </div>
+
+  <div id="dateModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal="date"></div>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="editDateTitle">
+      <div class="modal-header">
+        <div>
+          <p id="editDateWeekday" class="section-label">-</p>
+          <h2 id="editDateTitle">日付の記録</h2>
+        </div>
+        <button class="modal-close-button" type="button" data-close-modal="date" aria-label="閉じる">×</button>
+      </div>
+
+      <label class="field-label" for="shiftTypeSelect">勤務区分</label>
+      <select id="shiftTypeSelect"></select>
+
+      <div class="time-input-grid">
+        <div>
+          <label class="field-label" for="startTimeInput">出勤時間</label>
+          <input id="startTimeInput" type="time">
+        </div>
+        <div>
+          <label class="field-label" for="endTimeInput">退勤時間</label>
+          <input id="endTimeInput" type="time">
+        </div>
+        <div>
+          <label class="field-label" for="breakMinutesInput">休憩時間（分）</label>
+          <input id="breakMinutesInput" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="60">
+        </div>
+      </div>
+
+      <div class="time-result-box" aria-live="polite">
+        <div>
+          <span>実働時間</span>
+          <strong id="workDurationOutput">-</strong>
+        </div>
+        <div>
+          <span>残業時間</span>
+          <strong id="overtimeDurationOutput">-</strong>
+        </div>
+      </div>
+
+      <label class="field-label" for="shiftMemoInput">メモ</label>
+      <textarea id="shiftMemoInput" rows="4" maxlength="120" placeholder="例：早番、応援、体調メモなど"></textarea>
+
+      <div class="modal-actions">
+        <button id="saveRecordButton" class="primary-button" type="button">保存</button>
+        <button id="clearRecordButton" class="secondary-button" type="button">クリア</button>
+        <button class="secondary-button" type="button" data-close-modal="date">閉じる</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal="settings"></div>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <div>
+          <p class="section-label">設定</p>
+          <h2 id="settingsTitle">開始日・締め日</h2>
+        </div>
+        <button class="modal-close-button" type="button" data-close-modal="settings" aria-label="閉じる">×</button>
+      </div>
+
+      <label class="field-label" for="startDaySelect">開始日</label>
+      <select id="startDaySelect"></select>
+
+      <label class="field-label" for="endDaySelect">締め日</label>
+      <select id="endDaySelect"></select>
+
+      <div class="settings-preview" aria-live="polite">
+        <span>設定プレビュー</span>
+        <strong id="settingsPreview">-</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button id="saveSettingsButton" class="primary-button" type="button">保存</button>
+        <button id="resetDataButton" class="danger-button" type="button">データリセット</button>
+        <button class="secondary-button" type="button" data-close-modal="settings">閉じる</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="./shift-koyomi.js"></script>
+</body>
+
+</html>
